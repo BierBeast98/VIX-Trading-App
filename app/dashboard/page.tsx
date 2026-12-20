@@ -152,16 +152,16 @@ export default function DashboardPage() {
   const { mutate: globalMutate } = useSWRConfig();
 
   // SWR data hooks — cached across navigations, auto-revalidate
-  const { data: vixData, error: vixError, isLoading: vixLoading } = useSWR<VixData>("/api/vix/spot", { refreshInterval: getRefreshInterval() });
+  const { data: vixData, error: vixError, isLoading: vixLoading } = useSWR<VixData>("/api/vix/spot", { refreshInterval: getRefreshInterval });
   const { data: history, error: historyError } = useSWR<HistoricalData>(
     period !== "1d" ? `/api/vix/historical?period=${period}&view=chart` : null, { keepPreviousData: false }
   );
   const { data: intraday, error: intradayError } = useSWR<IntradayData>(
     "/api/vix/historical?type=intraday",
-    { refreshInterval: getRefreshInterval() }
+    { refreshInterval: getRefreshInterval }
   );
-  const { data: positionsData, error: positionsError, isLoading: positionsLoading } = useSWR<Position[]>("/api/positions", { refreshInterval: getRefreshInterval() });
-  const { data: tradesData, error: tradesError, isLoading: tradesLoading } = useSWR<Trade[]>("/api/trades", { refreshInterval: getRefreshInterval() });
+  const { data: positionsData, error: positionsError, isLoading: positionsLoading } = useSWR<Position[]>("/api/positions", { refreshInterval: getRefreshInterval });
+  const { data: tradesData, error: tradesError, isLoading: tradesLoading } = useSWR<Trade[]>("/api/trades", { refreshInterval: getRefreshInterval });
   const positions = positionsData ?? EMPTY_POSITIONS;
   const trades = tradesData ?? EMPTY_TRADES;
   const openTrades = useMemo(() => trades.filter((t) => !t.exitDate), [trades]);
@@ -180,7 +180,7 @@ export default function DashboardPage() {
     intraday: Record<string, IntradayPoint[]>;
   }>(
     allBatchIsins.length > 0 ? `/api/vontobel/batch?isins=${allBatchIsins.join(",")}` : null,
-    { refreshInterval: getRefreshInterval() }
+    { refreshInterval: getRefreshInterval }
   );
   const positionPrices = useMemo(() => batchData?.prices ?? {}, [batchData?.prices]);
   const certIntraday = batchData?.intraday ?? {};

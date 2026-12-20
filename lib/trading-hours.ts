@@ -58,11 +58,30 @@ export function berlinDateTime(date: string, time: string): Date {
 /** 5-minute refresh interval in milliseconds */
 export const TRADING_INTERVAL = 5 * 60_000; // 300 000 ms
 
-/**
- * Returns the SWR refreshInterval:
- * - Within trading hours (07:00–22:30 CET): 300 000 ms (5 min)
- * - Outside trading hours: 0 (no automatic refresh)
- */
 export function getRefreshInterval(): number {
-  return isWithinTradingHours() ? TRADING_INTERVAL : 0;
+  return nextPoll(new Date(), TRADING_INTERVAL);
 }
+
+/** Outer bound for recurring work. Broker and archive calendars still apply inside it. */
+const berlinClock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Berlin', weekday: 'short', hour: '2-digit', hourCycle: 'h23',
+});
+export function scheduledWindow(now = new Date()): boolean {
+  const parts = berlinClock.formatToParts(now);
+  const day = parts.find(p => p.type === 'weekday')?.value;
+  const hour = Number(parts.find(p => p.type === 'hour')?.value);
+  return day !== 'Sat' && day !== 'Sun' && hour >= 8 && hour < 22;
+}
+
+/** Re-evaluated by SWR after every poll, including tabs left open overnight. */
+export function nextPoll(now: Date, interval: number): number {
+  if (scheduledWindow(new Date(now.getTime() + interval))) return interval;
+  for (let i = 0; i <= 3; i++) {
+    const date = berlinDay(new Date(now.getTime() + i * 86400000));
+    const open = berlinDateTime(date, '08:00');
+    if (open > now && scheduledWindow(open)) return open.getTime() - now.getTime();
+  }
+  return 3600000;
+}
+export const signalPoll = () => nextPoll(new Date(), 30000);
+export const minutePoll = () => nextPoll(new Date(), 60000);

@@ -1,3 +1,4 @@
+import { scheduledWindow } from '@/lib/trading-hours';
 import { createHash,timingSafeEqual } from 'node:crypto';
 import { NextRequest,NextResponse } from 'next/server';
 import { archiveConfig } from '@/lib/archive/config';
@@ -7,6 +8,12 @@ import { limitBearer } from '@/lib/signals/rate-limit';
 export const dynamic='force-dynamic';
 export const maxDuration=90;
 export async function POST(req:NextRequest){
+  // No protected action or data outside the window, including credential lookups.
+  if (!scheduledWindow()) {
+    return NextResponse.json({ collected: false, reason: 'outside_schedule' }, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
  try{
   const config=await archiveConfig();const token=(req.headers.get('authorization')??'').replace(/^Bearer /,'');
   const hash=createHash('sha256').update(token).digest('hex');

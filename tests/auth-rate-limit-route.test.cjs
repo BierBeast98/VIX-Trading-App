@@ -1,3 +1,4 @@
+require('node:test').mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-04T10:00:00Z') });
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');

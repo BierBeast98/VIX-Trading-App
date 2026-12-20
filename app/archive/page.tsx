@@ -4,7 +4,7 @@ import useSWR from 'swr';
 import { Database,Download,RefreshCw } from 'lucide-react';
 import { Input,Select } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { berlinDateTime } from '@/lib/trading-hours';
+import { berlinDateTime, minutePoll } from '@/lib/trading-hours';
 type Data={error?:string;configured?:boolean;config:{enabled:boolean;intervalMinutes:number;opensAt:string;closesAt:string;isins:string[]};totalPoints:number;totalFetches:number;points:number;requests:number;failed:number;sdkCalls:number;httpCalls:number;responseBytes:number;insertedPoints:number;returnedPoints:number;storageBytes:number;averageMs:number;persistenceErrorAt:string|null;measurementNote:string;retentionNote:string;quality:{quality:string;_count:{_all:number}}[];streams:{source:string;instrument:string;kind:string;contract:string|null;_count:{_all:number};_min:{sourceAt:string|null;receivedAt:string};_max:{sourceAt:string|null;receivedAt:string}}[];daily:{day:string;calls:number;failed:number;bytes:number}[];lastRuns:{id:string;startedAt:string;finishedAt:string|null;status:string;attempts:number}[];productChanges:{id:string;isin:string;receivedAt:string;metadata:{status:string;observedSymbol?:string|null;futureExpiry?:string|null;barrier?:number|null;strikePrice?:number|null}}[]};
 const box='rounded-2xl border border-[#1E1E28] bg-[#141418] p-5';
 const day=(d:Date)=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
@@ -22,7 +22,7 @@ export default function ArchivePage(){
  const [source,setSource]=useState(''),[instrument,setInstrument]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
  const next=new Date(`${to}T00:00:00Z`);next.setUTCDate(next.getUTCDate()+1);
  const params=new URLSearchParams({from:berlinDateTime(from,'00:00').toISOString(),to:new Date(berlinDateTime(next.toISOString().slice(0,10),'00:00').getTime()-1).toISOString(),source,instrument});
- const {data,error,mutate}=useSWR<Data>(`/api/archive?${params}`,url=>fetch(url,{cache:'no-store'}).then(r=>r.json()),{refreshInterval:60000});
+ const {data,error,mutate}=useSWR<Data>(`/api/archive?${params}`,url=>fetch(url,{cache:'no-store'}).then(r=>r.json()),{refreshInterval:minutePoll});
  async function action(path:string,body?:unknown){setBusy(true);setMessage('');try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw new Error(d.error??'Anfrage fehlgeschlagen');await mutate();setMessage(d.reason==='outside_collection_window'?'Außerhalb des Sammelfensters':d.reason==='slot_already_completed'?'Dieses Fünf-Minuten-Intervall wurde bereits gesammelt':d.reason==='collection_paused'?'Datensammlung ist pausiert':'Prüfung abgeschlossen');}catch(e){setMessage(e instanceof Error?e.message:'Fehler');}finally{setBusy(false);}}
  if(error)return <p className="p-6 text-red-400">Archiv nicht erreichbar.</p>;
  if(!data)return <p className="p-6 text-[#8B8FA8]">Archiv wird geladen …</p>;

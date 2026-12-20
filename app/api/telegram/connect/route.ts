@@ -1,3 +1,4 @@
+import { webhookURL } from '@/lib/signals/telegram-webhook';
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -15,15 +16,16 @@ export async function POST(req: NextRequest) {
     const me = await telegramCall('getMe');
     if (!me?.is_bot || String(me.username).toLowerCase() !== pairing.expectedBot.toLowerCase()) throw new Error('Der hinterlegte Token gehört nicht zum vorgesehenen Bot');
     const webhook = await telegramCall('getWebhookInfo');
-    if (webhook?.url) throw new Error('Der Bot wird bereits über einen Webhook verwendet; keine bestehende Verbindung überschrieben');
-    const updates = await telegramCall('getUpdates', { timeout: 0, limit: 100, allowed_updates: ['message'] });
-    const chatId = privateChatForPairing(updates, pairing);
+    if (webhook?.url && webhook.url !== webhookURL) throw new Error('Der Bot wird bereits über einen Webhook verwendet; keine bestehende Verbindung überschrieben');
+    const chatId = webhook.url === webhookURL ? pairing.webhookChat :
+      privateChatForPairing(await telegramCall('getUpdates', { timeout: 0, limit: 100, allowed_updates: ['message'] }), pairing);
+    if (chatId === 'conflict') throw new Error('Verbindungslink wurde von mehreren Chats geöffnet; bitte neue Verbindung starten');
     if (!chatId) return NextResponse.json({ connected: false, message: 'Bitte den persönlichen Verbindungslink öffnen und Starten tippen' }, { status: 202 });
     claimId = crypto.randomUUID();
     const claimed = await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM "VixCache" WHERE id = ${PAIRING_ID} FOR UPDATE`;
       const current = (await tx.vixCache.findUniqueOrThrow({ where: { id: PAIRING_ID } })).data as unknown as Pairing;
-      if (current.adminHash !== pairing.adminHash || current.status === 'completed' || Date.parse(current.expiresAt) <= Date.now() || (current.status === 'connecting' && Date.now() - Date.parse(current.claimAt ?? '') < 60000)) return false;
+      if (current.webhookChat !== pairing.webhookChat || current.adminHash !== pairing.adminHash || current.status === 'completed' || Date.parse(current.expiresAt) <= Date.now() || (current.status === 'connecting' && Date.now() - Date.parse(current.claimAt ?? '') < 60000)) return false;
       await tx.vixCache.update({ where: { id: PAIRING_ID }, data: { data: { ...current, status: 'connecting', claimAt: new Date().toISOString(), claimId } as unknown as Prisma.InputJsonValue } });
       return true;
     });

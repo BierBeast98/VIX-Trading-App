@@ -22,6 +22,40 @@ const RED           = new Color("#FF453A");
 const DIVIDER_COLOR = new Color("#3A3A3C");
 
 // ---- Daten laden ------------------------------------------
+// Scriptable can refresh earlier than requested. Check before every network call.
+const snapshotKey = "vix-widget-snapshot-v1";
+const clock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Berlin", weekday: "short", hour: "2-digit", hourCycle: "h23"
+});
+function marketWindow(date) {
+  const parts = clock.formatToParts(date);
+  const day = parts.find(p => p.type === "weekday").value;
+  const hour = Number(parts.find(p => p.type === "hour").value);
+  return day !== "Sat" && day !== "Sun" && hour >= 8 && hour < 22;
+}
+function nextRefresh(now) {
+  if (marketWindow(now)) return new Date(now.getTime() + 300000);
+  const hour = 3600000;
+  let time = Math.floor(now.getTime() / hour) * hour + hour;
+  while (!marketWindow(new Date(time))) time += hour;
+  return new Date(time);
+}
+async function widgetData() {
+  if (!marketWindow(new Date())) {
+    try {
+      if (Keychain.contains(snapshotKey)) {
+        return { ok: true, cached: true, data: JSON.parse(Keychain.get(snapshotKey)) };
+      }
+    } catch {}
+    return { ok: false, paused: true, error: "Noch kein Kursstand gespeichert. Aktualisierung ab 08 Uhr am nächsten Handelstag." };
+  }
+  const result = await fetchData();
+  if (result.ok) {
+    try { Keychain.set(snapshotKey, JSON.stringify(result.data)); } catch {}
+  }
+  return result;
+}
+
 async function fetchData() {
   const url = "https://vix-trading.de/api/widget";
   let rawText = null;
@@ -137,11 +171,11 @@ async function buildWidget(result) {
   const widget = new ListWidget();
   widget.backgroundColor = BG_COLOR;
   widget.setPadding(14, 14, 14, 14);
-  widget.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000);
+  widget.refreshAfterDate = nextRefresh(new Date());
 
   // ── Fehlerfall: zeige Fehlermeldung zur Diagnose ─────────
   if (!result || !result.ok) {
-    const t1 = widget.addText("Fehler:");
+    const t1 = widget.addText(result?.paused ? "Handelspause" : "Fehler:");
     t1.textColor = RED;
     t1.font = Font.boldSystemFont(12);
     widget.addSpacer(4);
@@ -152,6 +186,7 @@ async function buildWidget(result) {
     t2.minimumScaleFactor = 0.4;
     widget.addSpacer(4);
 
+    if (result?.paused) return widget;
     const rawInfo = result?.raw || "—";
     const t3 = widget.addText("Raw: " + rawInfo);
     t3.textColor = TEXT_GRAY;
@@ -207,7 +242,8 @@ async function buildWidget(result) {
   // Zeitstempel unten
   const updatedAt = data.updatedAt ? new Date(data.updatedAt) : new Date();
   const timeStr = updatedAt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-  const timeLabel = root.addText(`Stand: ${timeStr}`);
+  const day = updatedAt.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  const timeLabel = root.addText(`${result.cached ? "Gespeichert" : "Stand"}: ${day} ${timeStr}`);
   timeLabel.font = Font.systemFont(9);
   timeLabel.textColor = TEXT_GRAY;
 
@@ -215,7 +251,7 @@ async function buildWidget(result) {
 }
 
 // ---- Main -------------------------------------------------
-const result = await fetchData();
+const result = await widgetData();
 const widget = await buildWidget(result);
 
 if (config.runsInWidget) {

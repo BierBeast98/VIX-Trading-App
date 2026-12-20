@@ -1,4 +1,5 @@
 "use client";
+import { signalPoll } from '@/lib/trading-hours';
 
 import useSWR from "swr";
 import { ENTRY_TARGETS, entryLevels, futureDaysLeft, type State, type Signal } from "@/lib/signals/engine";
@@ -17,7 +18,7 @@ export interface SignalOverview {
 }
 
 export function useSignalOverview(): SignalOverview | null {
-  const { data } = useSWR<State>("/api/signals", { refreshInterval: 30_000, shouldRetryOnError: false });
+  const { data } = useSWR<State>("/api/signals", { refreshInterval: signalPoll, shouldRetryOnError: false });
   if (!data?.config) return null;
   const config = data.round?.config ?? data.config;
   const levels = entryLevels(config).map((level, index) => ({ level, target: ENTRY_TARGETS[index] }));

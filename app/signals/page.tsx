@@ -1,4 +1,5 @@
 'use client';
+import { signalPoll, scheduledWindow } from '@/lib/trading-hours';
 import { useEffect, useRef, useState } from 'react';
 import { ReceiptForm } from './receipt-form';
 import useSWR from 'swr';
@@ -329,7 +330,7 @@ function SettlementForm({ round, onDone }: { round: Round; onDone: () => void })
 export default function SignalsPage() {
   const [inboxBusy, setInboxBusy] = useState(false);
   const [inboxStatus, setInboxStatus] = useState('');
-  const { data, error: networkError, mutate } = useSWR<Payload>('/api/signals', url => request(url, 'GET'), { refreshInterval: 30000 });
+  const { data, error: networkError, mutate } = useSWR<Payload>('/api/signals', url => request(url, 'GET'), { refreshInterval: signalPoll });
   const [message, setMessage] = useState(''), [error, setError] = useState(''), [busy, setBusy] = useState(false);
   const [clock, setClock] = useState<number | null>(null);
   useEffect(() => {
@@ -362,7 +363,7 @@ export default function SignalsPage() {
   const pending = data.signals.filter(s => s.status === 'pending');
   const history = data.signals.filter(s => s.status !== 'pending' && !s.settlement);
   const locked = !!round || pending.length > 0;
-  const open = marketOpen(config, now);
+  const open = scheduledWindow(now) && marketOpen(config, now);
   const stale = config.enabled && (!data.checkedAt || clock - Date.parse(data.checkedAt) > 7 * 60000);
   const monitorStatus = !config.enabled ? 'Überwachung pausiert' : !open ? 'Handelsfenster geschlossen' : stale ? 'Prüflauf überfällig' : 'Überwachung aktiv';
   const statusColor = !config.enabled ? 'bg-muted' : !open ? 'bg-amber-400' : stale ? 'bg-red-400' : 'bg-accent';
@@ -395,7 +396,7 @@ export default function SignalsPage() {
           <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${statusColor}`} />
           <div>
             <p className="font-medium text-white">{monitorStatus}</p>
-            <p className="mt-1 text-sm text-muted">{data.health}</p>
+            <p className="mt-1 text-sm text-muted">{open ? data.health : 'Automatische Prüfung Mo–Fr alle 5 Minuten zwischen 08 und 22 Uhr innerhalb der Brokerzeiten.'}</p>
             <p className="mt-1 text-xs text-muted">Letzte Prüfung {data.checkedAt ? time(data.checkedAt) : 'ausstehend'}{config.broker && ` · ${config.broker}`}{config.opensAt && ` · ${config.opensAt}–${config.closesAt} Uhr Berlin`}</p>
           </div>
         </div>

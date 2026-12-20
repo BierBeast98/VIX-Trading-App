@@ -1,3 +1,4 @@
+require('node:test').mock.timers.enable({ apis: ['Date'], now: Date.parse('2027-01-04T10:00:00Z') });
 const{test}=require('node:test');const assert=require('node:assert/strict');const{createHash}=require('node:crypto');const Module=require('node:module');require('./load-ts.cjs');
 const token='unit-test-signal-cron-credential-1234567890';let row,checks=0,fail=false,dbCalls=0;let environmentCron=false,admin=false;
 const prisma={vixCache:{findUnique:async()=>{dbCalls++;return row?{data:structuredClone(row)}:null;},update:async({data})=>{row=data.data;return row;}},$queryRaw:async()=>[], $transaction:async fn=>fn(prisma)};

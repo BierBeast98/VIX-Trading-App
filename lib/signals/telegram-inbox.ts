@@ -1,3 +1,4 @@
+import { webhookActive } from './telegram-webhook';
 import { prisma } from '@/lib/prisma';
 import { telegramChatId, telegramCall } from './telegram';
 import { PAIRING_ID, type Pairing } from './telegram-pairing';
@@ -6,7 +7,7 @@ import { handleSaleText } from './telegram-sale';
 import { changeState } from './store';
 
 type Photo = { file_id: string; file_size?: number };
-type Update = { update_id: number; message?: {
+export type Update = { update_id: number; message?: {
   message_id: number; date: number; text?: string; chat: { id: number; type: string }; from?: { id: number; is_bot: boolean };
   reply_to_message?: { message_id: number }; photo?: Photo[]; document?: Photo & { mime_type: string };
 } };
@@ -34,7 +35,7 @@ async function importImage(fileId: string) {
   const type = imageType(bytes);
   if (type) return { type, content: bytes.toString('base64') };
 }
-export async function syncTelegramReceipts() {
+export async function syncTelegramReceipts(register = false) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) return;
   const chat = await telegramChatId();
@@ -42,6 +43,7 @@ export async function syncTelegramReceipts() {
   const pairing = await prisma.vixCache.findUnique({ where: { id: PAIRING_ID } });
   const pair = pairing?.data as unknown as Pairing | undefined;
   if (pair && pair.status !== 'completed' && Date.parse(pair.expiresAt) > Date.now()) return;
+  if (await webhookActive(token, register)) return;
   const bot = token.split(':')[0];
   const cursorId = 'telegram_inbox_cursor:' + bot;
   const cursor = await prisma.vixCache.findUnique({ where: { id: cursorId } });
@@ -49,6 +51,16 @@ export async function syncTelegramReceipts() {
   // Telegram may restart update IDs at a random value after a week without updates.
   const offset = cursor && Date.now() - cursor.updatedAt.getTime() < 6 * 86400000 ? previous : 0;
   const updates: Update[] = await telegramCall('getUpdates', { offset, limit: 20, timeout: 0, allowed_updates: ['message'] });
+  await processUpdates(updates, bot, chat);
+  const last = updates.at(-1);
+  if (last) {
+    // Compare and swap so overlapping polls cannot rewind a newer cursor.
+    await prisma.vixCache.upsert({ where: { id: cursorId }, create: { id: cursorId, data: last.update_id + 1 }, update: {} });
+    await prisma.vixCache.updateMany({ where: { id: cursorId, data: { equals: previous } }, data: { data: last.update_id + 1 } });
+  }
+}
+
+export async function processUpdates(updates: Update[], bot: string, chat: string) {
   for (const update of updates) {
     const sender = update.message;
     if (sender?.text && sender.chat.type === 'private' && String(sender.chat.id) === chat &&
@@ -74,11 +86,5 @@ export async function syncTelegramReceipts() {
       }
       return { state, result: undefined };
     });
-  }
-  const last = updates.at(-1);
-  if (last) {
-    // Compare and swap so overlapping polls cannot rewind a newer cursor.
-    await prisma.vixCache.upsert({ where: { id: cursorId }, create: { id: cursorId, data: last.update_id + 1 }, update: {} });
-    await prisma.vixCache.updateMany({ where: { id: cursorId, data: { equals: previous } }, data: { data: last.update_id + 1 } });
   }
 }

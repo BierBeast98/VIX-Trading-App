@@ -1,3 +1,4 @@
+import { scheduledWindow } from '@/lib/trading-hours';
 import { freshBid } from '@/lib/alert-quote';
 import { runSignalsCheck } from '@/lib/signals/service';
 import { cronAllowed } from '@/lib/signals/auth';
@@ -33,6 +34,12 @@ export async function GET(req: NextRequest) {
   const force = params.get("force") === "true";
   const dryRun = params.get("dryRun") === "true";
 
+  // No protected action or data outside the window, including credential lookups.
+  if (!force && !scheduledWindow()) {
+    return NextResponse.json({ checked: false, reason: 'outside_schedule' }, {
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
   // Manual strategy has its own broker hours. Never run it through the legacy force bypass.
   const manualSignals = dryRun ? { checked: false, message: 'dryRun: Signalzustand unverändert' }
     : await runSignalsCheck().catch(() => ({ checked: false, message: 'Signalprüfung fehlgeschlagen' }));

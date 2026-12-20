@@ -1,4 +1,5 @@
 'use client';
+import { minutePoll } from '@/lib/trading-hours';
 import useSWR from 'swr';
 import Link from 'next/link';
 import type { CapitalSummary } from '@/lib/capital';
@@ -7,7 +8,7 @@ import { formatPct } from '@/lib/utils';
 const euro = (n: number | null | undefined, digits = 2) => n == null ? '—' : n.toLocaleString('de-DE', { style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 export function StrategyCapital({ showReturn = false, variant = 'full' }: { showReturn?: boolean; variant?: 'full' | 'compact' }) {
-  const { data, error } = useSWR<CapitalSummary>('/api/account-capital', { refreshInterval: 60000 });
+  const { data, error } = useSWR<CapitalSummary>('/api/account-capital', { refreshInterval: minutePoll });
 
   if (variant === 'compact') {
     const total = (data?.investedCapital ?? 0) + (data?.availableCapital ?? 0);

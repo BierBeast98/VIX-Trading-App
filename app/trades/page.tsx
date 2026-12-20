@@ -1,4 +1,5 @@
 "use client";
+import { getRefreshInterval } from '@/lib/trading-hours';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useSWR from "swr";
@@ -391,7 +392,7 @@ export default function TradesPage() {
   );
   const { data: batchData } = useSWR<{ prices: Record<string, { bid: number | null }> }>(
     openIsins.length ? `/api/vontobel/batch?isins=${openIsins.join(",")}` : null,
-    { refreshInterval: 300_000 }
+    { refreshInterval: getRefreshInterval }
   );
   const livePrices: Record<string, { bid: number | null }> = batchData?.prices ?? {};
   const [modalOpen, setModalOpen] = useState(false);

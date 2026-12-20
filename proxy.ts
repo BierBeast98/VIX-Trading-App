@@ -3,7 +3,7 @@ import { allowed, sameOrigin } from '@/lib/signals/auth';
 import { limitBearer } from '@/lib/signals/rate-limit';
 
 // These routes are called by independent schedulers or perform their own login.
-const independent = new Set(['/api/signals/session', '/api/signals/check', '/api/archive/collect', '/api/alerts/check', '/api/telegram/connect']);
+const independent = new Set(['/api/signals/session', '/api/signals/check', '/api/archive/collect', '/api/alerts/check', '/api/telegram/connect', '/api/telegram/webhook']);
 const publicPaths = new Set(['/api/vix/spot', '/api/calendar']);
 
 export async function proxy(req: NextRequest) {

@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 export const PAIRING_ID = 'telegram_pairing_v1';
 export type Pairing = { adminHash: string; startHash: string; expectedBot: string; issuedAt: string;
-  expiresAt: string; status: 'pending' | 'connecting' | 'completed'; claimAt?: string; claimId?: string };
+  expiresAt: string; status: 'pending' | 'connecting' | 'completed'; claimAt?: string; webhookChat?: string; claimId?: string };
 export const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 export function hasSecret(secret: string, expectedHash: string): boolean {
   if (!/^[a-f0-9]{64}$/.test(expectedHash) || secret.length < 32 || secret.length > 128) return false;

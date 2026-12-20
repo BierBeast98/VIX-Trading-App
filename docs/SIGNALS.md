@@ -22,7 +22,13 @@ Stand: 17.11.2026. Die App erzeugt regelbasierte Signale; Orders werden ausschli
 
 ## Serverseitiger Prüflauf
 
-Der bestehende authentifizierte `/api/alerts/check`-Cron ruft die neue Strategie mit auf. Alternativ einen **einzigen** Cron für `GET /api/signals/check` mit Header `Authorization: Bearer <CRON_SECRET>` verwenden. Empfohlen: jede Minute durchgehend; das Brokerfenster wird ausschließlich auf dem Server geprüft. Der bisherige Fünf-Minuten-Cron funktioniert, beobachtet die Kurse aber gröber. Kein Browser muss geöffnet bleiben. Nicht beide Zeitpläne unnötig parallel betreiben.
+Der dedizierte Hostinger-Job ruft `GET /api/signals/check` alle fünf Minuten auf. Keinen zusätzlichen `/api/alerts/check`-Job aktivieren, da er dieselbe Strategie ausführt. Browser und Widget sind für die Prüfung entbehrlich.
+
+Die Servergrenze für Signal- und Archivjobs ist Mo–Fr 08:00 bis vor 22:00 Uhr Europe/Berlin. Die Zeitprüfung erfolgt vor jedem Datenbankzugriff. Außerhalb liefert die Route nur `outside_schedule`, unabhängig von der Kennung. Innerhalb gelten zusätzlich die konfigurierten Brokerzeiten und Schließtage. Der manuelle Signal-POST bleibt authentifiziert und beachtet die Brokerregeln. Für weitere Handelszeiten muss auch die Servergrenze angepasst werden.
+
+Der erste authentifizierte Produktionslauf mit verbundenem Bot richtet den Telegram-Webhook auf `https://vix-trading.de/api/telegram/webhook` ein, sofern kein fremder Webhook aktiv ist. Die Route prüft das aus dem Bot-Token abgeleitete Telegram-Secret vor Datenbankzugriffen. Bei fehlgeschlagener Einrichtung bleibt der Abruf im Handelsfenster aktiv. Bei Rückkehr zu einer älteren Version zuerst den eigenen Webhook mit `deleteWebhook` ohne Löschen wartender Updates entfernen. Bei Tokenwechsel den Webhook mit neuem Secret registrieren.
+
+Bei 23 Werktagen und 0,25 CU ergeben die geplanten Fenster 80,5 CU-Stunden vor Nachlauf, Skalierung und individuellen Zugriffen. In der Neon-Konsole nach dem ersten Wochenende auf Ruhephasen und unter Usage auf den tatsächlichen Verbrauch prüfen.
 
 `force` umgeht niemals das Brokerfenster der neuen Strategie. Der bestehende `dryRun=true` verändert den Signalzustand nicht. Das neue manuelle „Jetzt prüfen“ ist ein echter Prüflauf, der bei aktiver Überwachung auch Nachrichten versenden kann.
 
