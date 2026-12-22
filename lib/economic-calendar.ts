@@ -25,7 +25,7 @@ const CALENDAR_2026: EconomicEvent[] = [
   { id: "fomc-2026-07", date: "2026-07-29", time: "20:00", title: "FOMC Zinsentscheidung", type: "fed_meeting", impact: "high", country: "US", description: "Federal Open Market Committee Zinsentscheidung & Statement", historicalVixImpact: 2.5 },
   { id: "fomc-2026-09", date: "2026-09-16", time: "20:00", title: "FOMC Zinsentscheidung", type: "fed_meeting", impact: "high", country: "US", description: "Federal Open Market Committee Zinsentscheidung & Statement", historicalVixImpact: 2.5 },
   { id: "fomc-2026-11", date: "2026-11-04", time: "20:00", title: "FOMC Zinsentscheidung", type: "fed_meeting", impact: "high", country: "US", description: "Federal Open Market Committee Zinsentscheidung & Statement", historicalVixImpact: 2.5 },
-  { id: "fomc-2026-12", date: "2026-12-16", time: "20:00", title: "FOMC Zinsentscheidung", type: "fed_meeting", impact: "high", country: "US", description: "Federal Open Market Committee Zinsentscheidung & Statement", historicalVixImpact: 2.5 },
+  { id: "fomc-2026-12", date: "2026-12-09", time: "20:00", title: "FOMC Zinsentscheidung", type: "fed_meeting", impact: "high", country: "US", description: "Federal Open Market Committee Zinsentscheidung & Statement", historicalVixImpact: 2.5 },
 
   // US CPI 2026
   { id: "cpi-2026-01", date: "2026-01-15", time: "14:30", title: "US CPI (Dez)", type: "cpi", impact: "high", country: "US", description: "Consumer Price Index — Kernrate und Gesamt", historicalVixImpact: 1.8 },
@@ -39,7 +39,7 @@ const CALENDAR_2026: EconomicEvent[] = [
   { id: "cpi-2026-09", date: "2026-09-09", time: "14:30", title: "US CPI (Aug)", type: "cpi", impact: "high", country: "US", description: "Consumer Price Index", historicalVixImpact: 1.8 },
   { id: "cpi-2026-10", date: "2026-10-14", time: "14:30", title: "US CPI (Sep)", type: "cpi", impact: "high", country: "US", description: "Consumer Price Index", historicalVixImpact: 1.8 },
   { id: "cpi-2026-11", date: "2026-11-12", time: "14:30", title: "US CPI (Okt)", type: "cpi", impact: "high", country: "US", description: "Consumer Price Index", historicalVixImpact: 1.8 },
-  { id: "cpi-2026-12", date: "2026-12-09", time: "14:30", title: "US CPI (Nov)", type: "cpi", impact: "high", country: "US", description: "Consumer Price Index", historicalVixImpact: 1.8 },
+  { id: "cpi-2026-12", date: "2026-12-10", time: "14:30", title: "US CPI (Nov)", type: "cpi", impact: "high", country: "US", description: "Consumer Price Index", historicalVixImpact: 1.8 },
 
   // US NFP 2026
   { id: "nfp-2026-02", date: "2026-02-06", time: "14:30", title: "Non-Farm Payrolls (Jan)", type: "nfp", impact: "high", country: "US", description: "US Arbeitsmarktbericht", historicalVixImpact: 1.5 },
@@ -64,7 +64,7 @@ const CALENDAR_2026: EconomicEvent[] = [
   { id: "ecb-2026-07", date: "2026-07-24", time: "14:15", title: "EZB Zinsentscheidung", type: "central_bank", impact: "high", country: "EU", description: "EZB Leitzinsentscheid & Pressekonferenz", historicalVixImpact: 1.2 },
   { id: "ecb-2026-09", date: "2026-09-11", time: "14:15", title: "EZB Zinsentscheidung", type: "central_bank", impact: "high", country: "EU", description: "EZB Leitzinsentscheid & Pressekonferenz", historicalVixImpact: 1.2 },
   { id: "ecb-2026-10", date: "2026-10-23", time: "14:15", title: "EZB Zinsentscheidung", type: "central_bank", impact: "high", country: "EU", description: "EZB Leitzinsentscheid & Pressekonferenz", historicalVixImpact: 1.2 },
-  { id: "ecb-2026-12", date: "2026-12-04", time: "14:15", title: "EZB Zinsentscheidung", type: "central_bank", impact: "high", country: "EU", description: "EZB Leitzinsentscheid & Pressekonferenz", historicalVixImpact: 1.2 },
+  { id: "ecb-2026-12", date: "2026-12-17", time: "14:15", title: "EZB Zinsentscheidung", type: "central_bank", impact: "high", country: "EU", description: "EZB Leitzinsentscheid & Pressekonferenz", historicalVixImpact: 1.2 },
 
   // Eurozone CPI Flash (Ende des Monats, 11:00 CET)
   { id: "ez-cpi-2026-03", date: "2026-03-31", time: "11:00", title: "EZ CPI Flash (Feb)", type: "cpi", impact: "medium", country: "EU", description: "Eurozone Verbraucherpreise — Erstschätzung", historicalVixImpact: 0.8 },
@@ -183,7 +183,7 @@ const CALENDAR_2026: EconomicEvent[] = [
   { id: "boc-2026-07", date: "2026-07-29", time: "16:00", title: "BoC Zinsentscheidung", type: "central_bank", impact: "high", country: "CA", description: "Bank of Canada — Leitzinsentscheid", historicalVixImpact: 0.9 },
   { id: "boc-2026-09", date: "2026-09-09", time: "16:00", title: "BoC Zinsentscheidung", type: "central_bank", impact: "high", country: "CA", description: "Bank of Canada — Leitzinsentscheid", historicalVixImpact: 0.9 },
   { id: "boc-2026-10", date: "2026-10-28", time: "16:00", title: "BoC Zinsentscheidung", type: "central_bank", impact: "high", country: "CA", description: "Bank of Canada — Leitzinsentscheid", historicalVixImpact: 0.9 },
-  { id: "boc-2026-12", date: "2026-12-09", time: "16:00", title: "BoC Zinsentscheidung", type: "central_bank", impact: "high", country: "CA", description: "Bank of Canada — Leitzinsentscheid", historicalVixImpact: 0.9 },
+  { id: "boc-2026-12", date: "2026-12-09", time: "15:45", title: "BoC Zinsentscheidung", type: "central_bank", impact: "high", country: "CA", description: "Bank of Canada — Leitzinsentscheid", historicalVixImpact: 0.9 },
 
   // Kanada CPI (3. Woche des Monats, 14:30 CET)
   { id: "ca-cpi-2026-03", date: "2026-03-17", time: "14:30", title: "Kanada CPI (Jan)", type: "cpi", impact: "medium", country: "CA", description: "Kanadische Verbraucherpreise — Statistics Canada", historicalVixImpact: 0.5 },
